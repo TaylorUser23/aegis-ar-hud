@@ -1,0 +1,9 @@
+{
+  "name": "aegis-ar-hud",
+  "version": "1.0.0",
+  "description": "AEGIS AR HUD — camera overlay with live object detection, a functional inventory system, and a capture/voice data log.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
