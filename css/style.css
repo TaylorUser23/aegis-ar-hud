@@ -113,6 +113,18 @@
   .mic-indicator .dot{ width:7px; height:7px; border-radius:50%; background:var(--danger); box-shadow:0 0 6px var(--danger);
     animation:blip 1s ease-in-out infinite; }
 
+  /* ---------- hud hide/show (voice command or manual toggle) ---------- */
+  #app.hud-hidden .hud-top,
+  #app.hud-hidden .hud-bottom,
+  #app.hud-hidden .corner,
+  #app.hud-hidden .det-layer,
+  #app.hud-hidden .radial-menu,
+  #app.hud-hidden .scanlines,
+  #app.hud-hidden .vignette,
+  #app.hud-hidden .grain-flicker{
+    opacity:0; pointer-events:none; transition:opacity 0.3s ease;
+  }
+
   /* ---------- bottom bar ---------- */
   .hud-bottom{ position:absolute; left:0; right:0; bottom:0; z-index:7; display:flex; align-items:flex-end;
     justify-content:center; padding:0 18px 18px; opacity:var(--hud-opacity); }

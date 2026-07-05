@@ -8,16 +8,84 @@ fed by two real tools — a camera capture module and a voice-memo recorder.
 
 ```
 aegis-ar-hud/
-├── index.html          # markup, links to css/style.css and js/app.js
+├── index.html              # markup, links css/style.css, loads js/main.js as a module
 ├── css/
-│   └── style.css        # all styling
+│   └── style.css            # all styling
 ├── js/
-│   └── app.js            # all interaction logic (inventory, detection, camera, log)
-├── server.js             # zero-dependency Node static server (HTTP, or HTTPS if certs exist)
-├── generate-cert.sh       # makes a self-signed cert for HTTPS local testing
+│   ├── main.js               # bootstrap — the only file that wires every layer together
+│   ├── engine.js              # state + business logic. No DOM references at all.
+│   ├── storage.js              # IndexedDB persistence. Only the engine calls this.
+│   ├── renderer.js              # the only layer allowed to touch UI chrome DOM
+│   └── sensors/
+│       ├── camera.js               # owns the <video> element + media stream
+│       ├── vision.js                # COCO-SSD detection loop
+│       └── speech.js                 # voice commands + dictation
+├── server.js                # zero-dependency Node static server (HTTP, or HTTPS if certs exist)
+├── generate-cert.sh          # makes a self-signed cert for HTTPS local testing
 ├── package.json
 └── .gitignore
 ```
+
+### Why it's split this way
+
+Four layers, each with one job:
+
+- **engine** — the single source of truth (inventory, hotbar, data log, settings,
+  which panel is open, current detections). Pure data and logic. It emits an
+  event every time something changes, but it has no idea what's listening.
+- **sensors** — camera, object detection, speech. Each one emits results
+  through a callback and doesn't know or care who's using them.
+- **storage** — IndexedDB access, used only by the engine.
+- **renderer** — the only file allowed to touch panels, buttons, the hotbar,
+  the inventory grid, or any HUD text. It subscribes to engine events and
+  redraws; it never mutates state directly except by calling an engine
+  method in response to a real click or drag.
+- **main.js** — the one file allowed to know about all of the above at once.
+  It wires sensor output into engine calls (a recognized voice command becomes
+  `engine.openPanelByName(...)`, a detection frame becomes `engine.setDetections(...)`).
+
+The point of this split is the display target is the part most likely to
+change later (phone screen today, an embedded microdisplay eventually), while
+the engine and sensor layers are the part that should carry forward mostly
+untouched. When that day comes, only `renderer.js` needs a rewrite.
+
+Uses native ES modules (`<script type="module">`) — no bundler, no build
+step, works straight off `server.js` or any static host.
+
+## Voice commands
+
+Turn on **VOICE COMMANDS** in the Settings panel to enable continuous
+listening (off by default — it's an opt-in, since it means the mic stays
+live). While it's on, a red **LISTENING** indicator stays visible at the
+top of the screen as a reminder the mic is active.
+
+Recognized phrases:
+
+| Say | Does |
+|---|---|
+| "show the hud" | un-hides the HUD |
+| "hide the hud" | hides all HUD chrome, leaves the camera feed |
+| "open inventory" / "inventory" | opens the Inventory panel |
+| "open status" / "status" | opens the Status panel |
+| "open map" / "map" | opens the Map panel |
+| "open log" / "log" | opens the Data Log panel |
+| "open settings" / "settings" | opens the Settings panel |
+| "close" / "go back" / "dismiss" | closes whatever panel is open |
+| "take a photo" / "capture" | runs Holo-Capture |
+| "slot one" through "slot six" | activates that hotbar slot |
+| "clear the log" | clears the Data Log |
+| "reset the inventory" | resets inventory + hotbar to defaults |
+
+Saying anything that opens a panel (or shows the HUD) while it's hidden
+brings the HUD back automatically first.
+
+Two honest caveats:
+
+- Voice commands run through the same Web Speech API as Vox-Log dictation,
+  which sends audio to a cloud service to transcribe — it is not on-device.
+- Continuous recognition on iOS Safari has a known quirk where it stops
+  itself after a pause even with `continuous: true` set. `speech.js` detects
+  this and restarts automatically, but you may notice a brief gap.
 
 ## Why you need a server at all
 

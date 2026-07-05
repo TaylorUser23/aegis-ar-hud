@@ -153,6 +153,14 @@
         <span>SCANLINES</span>
         <div class="toggle on" id="toggleScanlines"><div class="dot"></div></div>
       </div>
+      <div class="settings-row">
+        <span>HUD VISIBILITY</span>
+        <div class="toggle on" id="toggleHudVisible"><div class="dot"></div></div>
+      </div>
+      <div class="settings-row">
+        <span>VOICE COMMANDS</span>
+        <div class="toggle" id="toggleVoiceCommands"><div class="dot"></div></div>
+      </div>
       <button class="mini-btn settings-btn" id="btnFlipCam">SWITCH CAMERA (FRONT / BACK)</button>
       <button class="mini-btn settings-btn" id="btnCalibrate">CALIBRATE COMPASS</button>
       <button class="mini-btn settings-btn danger" id="btnReset" style="border-color:var(--danger); color:var(--danger);">RESET DEMO INVENTORY</button>
@@ -169,6 +177,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-<script src="js/app.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
