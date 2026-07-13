@@ -73,6 +73,7 @@
   .hud-block{ font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:1px; }
   .hud-block .label{ color:var(--text-dim); font-size:9px; letter-spacing:2px; display:block; margin-bottom:2px;}
   .hud-block .big{ font-family:var(--display); font-size:15px; font-weight:700; color:var(--text); text-shadow:0 0 8px var(--accent-soft); }
+  #battReadout.low{ color:var(--danger); text-shadow:0 0 8px rgba(255,59,78,0.6); animation:blip 1.5s ease-in-out infinite; }
   .compass{ text-align:center; }
   .compass-strip{ position:relative; width:180px; height:20px; overflow:hidden; margin-top:2px;
     border-top:1px solid var(--accent-dim); border-bottom:1px solid var(--accent-dim); }

@@ -282,7 +282,12 @@ function initCompass(){
 function initBattery(){
   if(navigator.getBattery){
     navigator.getBattery().then(b=>{
-      const update = ()=> document.getElementById('battReadout').textContent = Math.round(b.level*100)+'%';
+      const el = document.getElementById('battReadout');
+      const update = ()=>{
+        const pct = Math.round(b.level * 100);
+        el.textContent = pct + '%';
+        el.classList.toggle('low', pct < 20);
+      };
       update(); b.addEventListener('levelchange', update);
     });
   }
@@ -391,6 +396,34 @@ function wireControls(){
   });
 }
 
+/* ---------------- gestures ---------------- */
+function wireGestures(){
+  let lastTapTime = 0;
+  let lastTapX = 0, lastTapY = 0;
+  const DOUBLE_TAP_MS = 350;
+  const DOUBLE_TAP_DRIFT_PX = 40;
+
+  document.getElementById('app').addEventListener('pointerup', (e)=>{
+    // ignore taps on any interactive chrome — only bare camera view double-taps count
+    if(e.target.closest('.panel, .hud-top, .hud-bottom, .item-pop, .radial-menu, .det-box')) return;
+
+    const now = Date.now();
+    const dx = Math.abs(e.clientX - lastTapX);
+    const dy = Math.abs(e.clientY - lastTapY);
+    const isDoubleTap = (now - lastTapTime < DOUBLE_TAP_MS) && dx < DOUBLE_TAP_DRIFT_PX && dy < DOUBLE_TAP_DRIFT_PX;
+
+    if(isDoubleTap){
+      engine.toggleHud();
+      showToast(engine.settings.hudVisible ? 'HUD VISIBLE' : 'HUD HIDDEN');
+      lastTapTime = 0; // consume the pair so a third tap starts fresh
+    } else {
+      lastTapTime = now;
+      lastTapX = e.clientX;
+      lastTapY = e.clientY;
+    }
+  });
+}
+
 /* ---------------- init ---------------- */
 export function init(){
   buildRadar();
@@ -399,6 +432,7 @@ export function init(){
   setInterval(tickClock, 1000); tickClock();
 
   wireControls();
+  wireGestures();
 
   engine.addEventListener('toast', e=> showToast(e.detail));
   engine.addEventListener('hotbar-changed', renderHotbar);
